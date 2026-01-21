@@ -376,9 +376,12 @@ bool HttpResponseCommand::handleDefaultEncoding(
   // we can't continue to use this socket because server sends all entity
   // body instead of a segment.
   // Therefore, we shutdown the socket here if pipelining is enabled.
+  // Also, if fixed-range-size is set, we don't reuse the first connection
+  // to force all subsequent requests to use Range headers.
   if (getRequest()->getMethod() == Request::METHOD_GET && segment &&
       segment->getPositionToWrite() == 0 &&
-      !getRequest()->isPipeliningEnabled()) {
+      !getRequest()->isPipeliningEnabled() &&
+      getOption()->getAsInt(PREF_FIXED_RANGE_SIZE) == 0) {
     auto teFilter = getTransferEncodingStreamFilter(httpResponse.get());
     checkEntry->pushNextCommand(createHttpDownloadCommand(
         std::move(httpResponse), std::move(teFilter)));

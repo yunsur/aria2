@@ -144,6 +144,8 @@ extern PrefPtr PREF_LOWEST_SPEED_LIMIT;
 // value: 1*digit
 extern PrefPtr PREF_PIECE_LENGTH;
 // value: 1*digit
+extern PrefPtr PREF_FIXED_RANGE_SIZE;
+// value: 1*digit
 extern PrefPtr PREF_MAX_DOWNLOAD_LIMIT;
 // value: 1*digit
 extern PrefPtr PREF_STARTUP_IDLE_TIME;

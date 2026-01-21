@@ -252,7 +252,12 @@ void Metalink2RequestGroup::createRequestGroup(
       // If piece hash is specified in the metalink,
       // make segment size equal to piece hash size.
       int32_t pieceLength;
-      if (!entry->chunkChecksum) {
+      int64_t fixedRangeSize = option->getAsInt(PREF_FIXED_RANGE_SIZE);
+      if (fixedRangeSize > 0) {
+      // If fixed-range-size is explicitly specified by the user, it has higher priority.
+        pieceLength = static_cast<int32_t>(fixedRangeSize);
+      }
+      else if (!entry->chunkChecksum) {
         pieceLength = option->getAsInt(PREF_PIECE_LENGTH);
       }
       else {

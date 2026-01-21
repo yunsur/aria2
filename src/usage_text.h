@@ -751,6 +751,16 @@
     "                              If SIZE is 15M, since 2*15M > 20MiB, aria2 does\n" \
     "                              not split file and download it using 1 source.\n" \
     "                              You can append K or M(1K = 1024, 1M = 1024K).")
+#define TEXT_FIXED_RANGE_SIZE \
+  _(" --fixed-range-size=SIZE      Set fixed size for each HTTP Range request.\n" \
+    "                              If set to 0 (default), aria2 uses dynamic\n" \
+    "                              piece size calculation. Otherwise, each Range\n" \
+    "                              request will be exactly this size (except the\n" \
+    "                              last one which may be smaller). This option\n" \
+    "                              works with both single and multi-threaded\n" \
+    "                              downloads. You can append K or M (1K = 1024,\n" \
+    "                              1M = 1024K). Possible Values: 0 or 1M-1024M\n" \
+    "                              Default: 0")
 #define TEXT_CONDITIONAL_GET                    \
   _(" --conditional-get[=true|false] Download file only when the local file is older\n" \
     "                              than remote file. Currently, this function has\n" \

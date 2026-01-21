@@ -178,13 +178,21 @@ bool HttpRequestCommand::executeInternal()
           // FTP via HTTP proxy does not support end byte marker
           if (getRequest()->getProtocol() != "ftp" &&
               getRequestGroup()->getTotalLength() > 0 && getPieceStorage()) {
-            size_t nextIndex =
-                getPieceStorage()->getNextUsedIndex(segment->getIndex());
-            endOffset =
-                std::min(getFileEntry()->getLength(),
-                         getFileEntry()->gtoloff(
-                             static_cast<int64_t>(segment->getSegmentLength()) *
-                             nextIndex));
+            int64_t fixedRangeSize = getOption()->getAsInt(PREF_FIXED_RANGE_SIZE);
+            if (fixedRangeSize > 0) {
+              // When fixed-range-size is set, limit each request to this size
+              int64_t startOffset = segment->getPositionToWrite();
+              endOffset = std::min(getFileEntry()->getLength(),
+                                   startOffset + fixedRangeSize);
+            } else {
+              size_t nextIndex =
+                  getPieceStorage()->getNextUsedIndex(segment->getIndex());
+              endOffset =
+                  std::min(getFileEntry()->getLength(),
+                           getFileEntry()->gtoloff(
+                               static_cast<int64_t>(segment->getSegmentLength()) *
+                               nextIndex));
+            }
           }
           httpConnection_->sendRequest(
               createHttpRequest(getRequest(), getFileEntry(), segment,

@@ -127,6 +127,23 @@ std::shared_ptr<GroupId> getGID(const std::shared_ptr<Option>& option)
 } // namespace
 
 namespace {
+int32_t calculatePieceLength(const Option* option) {
+  int64_t fixedRangeSize = option->getAsInt(PREF_FIXED_RANGE_SIZE);
+  if (fixedRangeSize > 0) {
+    int64_t minSplitSize = option->getAsInt(PREF_MIN_SPLIT_SIZE);
+    if (fixedRangeSize < minSplitSize) {
+      A2_LOG_WARN(fmt("fixed-range-size (%s) is smaller than min-split-size (%s). "
+                      "Multi-connection downloads may be less efficient.",
+                      util::abbrevSize(fixedRangeSize).c_str(),
+                      util::abbrevSize(minSplitSize).c_str()));
+    }
+    return static_cast<int32_t>(fixedRangeSize);
+  }
+  return option->getAsInt(PREF_PIECE_LENGTH);
+}
+} // namespace
+
+namespace {
 std::shared_ptr<RequestGroup>
 createRequestGroup(const std::shared_ptr<Option>& optionTemplate,
                    const std::vector<std::string>& uris,
@@ -135,7 +152,7 @@ createRequestGroup(const std::shared_ptr<Option>& optionTemplate,
   auto option = util::copy(optionTemplate);
   auto rg = std::make_shared<RequestGroup>(getGID(option), option);
   auto dctx = std::make_shared<DownloadContext>(
-      option->getAsInt(PREF_PIECE_LENGTH), 0,
+      calculatePieceLength(option.get()), 0,
       useOutOption && !option->blank(PREF_OUT)
           ? util::applyDir(option->get(PREF_DIR), option->get(PREF_OUT))
           : A2STR::NIL);

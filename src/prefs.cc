@@ -187,6 +187,8 @@ PrefPtr PREF_LOWEST_SPEED_LIMIT = makePref("lowest-speed-limit");
 // value: 1*digit
 PrefPtr PREF_PIECE_LENGTH = makePref("piece-length");
 // value: 1*digit
+PrefPtr PREF_FIXED_RANGE_SIZE = makePref("fixed-range-size");
+// value: 1*digit
 PrefPtr PREF_MAX_OVERALL_DOWNLOAD_LIMIT =
     makePref("max-overall-download-limit");
 // value: 1*digit
